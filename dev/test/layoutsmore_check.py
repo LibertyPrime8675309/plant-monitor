@@ -165,9 +165,12 @@ with sync_playwright() as p:
     def day_of(code): return pg.evaluate(f"LY.F.light.get({ids[code]}).day")
     d_season = day_of(B)
     pg.select_option('#ly-dayon', 'usual')
-    check(until(pg, lambda: abs(day_of(B) * K['season']['S'] - d_season) < 0.06), f"a usual day: the window's daylight without the time of year ({day_of(B)}, {d_season}, {K['season']['S']})")
+    # The page gives a plant's daylight to one decimal. A number worked out from one of them can be half a tenth out for each one it
+    # was multiplied by, and the number it is compared with half a tenth more. (A flat 0.06 failed on December 11: 1 x 1.306 against 1.2.)
+    def near(a, k, b): return abs(a * k - b) <= 0.05 * k + 0.05 + 1e-9
+    check(until(pg, lambda: near(day_of(B), K['season']['S'], d_season)), f"a usual day: the window's daylight without the time of year ({day_of(B)}, {d_season}, {K['season']['S']})")
     pg.select_option('#ly-dayon', 'm6')
-    check(until(pg, lambda: abs(day_of(B) - d_season / K['season']['S'] * K['months'][5]['S']) < 0.06) and 'the middle of June' in pg.text_content('#ly-say'),
+    check(until(pg, lambda: near(d_season, K['months'][5]['S'] / K['season']['S'], day_of(B))) and 'the middle of June' in pg.text_content('#ly-say'),
           f"the middle of June: a south window gets less than in winter ({K['months'][5]['S']} of a usual day)")
     check(pg.evaluate(f"(JSON.parse(localStorage.getItem('{'plantdb.layouts'}') || '{{}}').each || {{}})[{rid}].dayon") == 'm6', 'the choice is kept for this layout')
     pick(pg, win['id'])
