@@ -107,7 +107,7 @@ def upgraded(request, tmp_path_factory):
     with gzip.open(request.param, 'rt', encoding='utf-8') as f: c.executescript(f.read())
     c.close()
     old = read(db); start(tmp); new = read(db); start(tmp); again = read(db)
-    return {'tmp': tmp, 'db': db, 'old': old, 'new': new, 'again': again, 'own': next(k for k, p in old['plants'].items() if p['facts']['common_name'] == ADDED_NAME)}
+    return {'tmp': tmp, 'db': db, 'file': request.param, 'old': old, 'new': new, 'again': again, 'own': next(k for k, p in old['plants'].items() if p['facts']['common_name'] == ADDED_NAME)}
 
 def test_there_are_old_records_to_upgrade():
     assert len(FIXTURES) >= 3 and '1.7.5' in NAMES, 'the fixtures are in dev/test/fixtures (make_upgrade_fixture.py makes them)'
@@ -118,7 +118,9 @@ def test_the_record_is_sound_and_every_batch_is_applied_once(upgraded):
     assert new['settings'].get('db_version') == VERSION, 'the database remembers which version opened it'
     files = {json.load(open(p, encoding='utf-8'))['id'] for p in glob.glob(os.path.join(APP, 'seed', 'batches', '*.json'))}
     was = {k for k in old['settings'] if k.startswith('batch_applied:')}; now = {k for k in new['settings'] if k.startswith('batch_applied:')}
-    assert now == {'batch_applied:' + i for i in files} and was < now, 'every batch is marked as applied, and the old marks are kept'
+    # (was <= now: right after a release the newest fixture is from this very version, and no batch is new to it yet)
+    assert now == {'batch_applied:' + i for i in files} and was <= now, 'every batch is marked as applied, and the old marks are kept'
+    assert was < now or NAMES[FIXTURES.index(upgraded['file'])] == VERSION, 'a record from an older version had batches still to come'
     assert all(new['settings'][k] == old['settings'][k] for k in was), 'a batch applied before is not applied again'
     assert new['not found'] == [], 'every batch entry found the plant it was written for'
 
@@ -152,7 +154,9 @@ def test_automatic_backups_get_the_photos_once(upgraded):
     """Review item 2: his PC had the photos off. An upgraded record gets them switched on once, and says so in the history."""
     old, new = upgraded['old']['settings'], upgraded['new']['settings']
     assert json.loads(old['backup_settings'])['photos'] is False, 'the fixture has the photos off, as his PC had'
-    assert json.loads(new['backup_settings'])['photos'] is True and new.get('backup_photos_once')
+    if old.get('backup_photos_once'):                   # a record 1.58.0 or later already switched once: the "no" the person gave afterwards is kept
+        assert json.loads(new['backup_settings'])['photos'] is False and new['backup_photos_once'] == old['backup_photos_once'], 'photos unticked after the one switch stay unticked'
+    else: assert json.loads(new['backup_settings'])['photos'] is True and new.get('backup_photos_once')
     assert upgraded['again']['settings']['backup_settings'] == new['backup_settings']
 
 def test_the_upgraded_record_is_what_a_new_install_is(upgraded, new_install):
@@ -247,8 +251,11 @@ def test_the_pages_answer_and_batches_find_the_right_plant(upgraded, new_install
     assert f['numbered'] == len(new_install['plants']) and f['last'] == last, 'every plant of the files is numbered'
     assert f["by the file's code"] == new_install['plants'][last]['facts']['common_name'], 'the code a new install gives a plant means that plant here too'
     assert f['own plant by its code and name'] == ADDED_NAME and f['a code with the wrong name'] is None
-    theirs = new_install['plants'][upgraded['own']]['facts']['common_name']           # the plant the files mean by the code the owner's plant has here
-    assert f['what the own code means in the files'] == theirs and f['own plant by its code alone'] == theirs != ADDED_NAME
+    if upgraded['own'] in new_install['plants']:
+        theirs = new_install['plants'][upgraded['own']]['facts']['common_name']       # the plant the files mean by the code the owner's plant has here
+        assert f['what the own code means in the files'] == theirs and f['own plant by its code alone'] == theirs != ADDED_NAME
+    else:                                               # a record from this version: every batch came first, so no file means the owner's code yet
+        assert f['what the own code means in the files'] is None and f['own plant by its code alone'] == ADDED_NAME, "no file's plant has the owner's code yet, so the code alone is the owner's plant"
     L = got['later']
     assert L['theirs'] == [f["by the file's code"]] and L['own'] == [ADDED_NAME], 'a photo lands on the page its entry names, once, however often the app starts'
     assert L['nobody'] == [] and len(L['said']) == 1 and 'Something else' in L['said'][0], 'an entry whose plant is not here is left out, and the history says so'
