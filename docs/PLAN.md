@@ -34,6 +34,7 @@ Steps 1 to 3 come first and in that order; 4 to 6 then run one at a time, 4 befo
 | 8. Lights that fit the room (built) | A light model says how it holds, a room or shelf says what it offers and has photos, a plant has a height; a spot says fits / does not fit before PAR; a setup card and a "Set up and checked" tick | 6 to 7 days | Released early with 9 and 10 in 1.56.0, November 10 | Steps 2 and 4. Released November 10 in 1.56.0; the measurements are a form, so they can come later | `lights.py`, `where.py`, `core.py` schema, `lights.js`, `where.js`, `plant.js`, `edit.js`, a batch for the light models, a new check |
 | 9. What is in each pot (built) | Amendments with their properties; recipes in parts; each pot's mix, layers and growing kind (soil, semi-hydro, water only); care that fits semi-hydro and water; watering intervals per recipe | 6 to 7 days | Released early with 8 and 10 in 1.56.0, November 10 | Steps 2, 4 and 6. Released November 10 in 1.56.0 | new `mixes.py`, `mixes.js`, `care.py`, `repotting.py`, `facts.py`, `sitter.py`, `core.py` schema, `plant.js`, `edit.js`, a batch, a new check |
 | 10. Compare lights (built) | A table of every light, owned and considered, at a distance you pick: search, sort, filter; worked-out columns; candidates from a listing; try a candidate in a spot | 3 to 4 days | Released early with 8 and 9 in 1.56.0, November 10 | Steps 2 and 8. Released November 10 in 1.56.0 | `lights.py`, `lights.js`, `css/lights.css`, `core.py` schema, a new check |
+| 11. The interface overhaul | The redesign Ethan reviewed as a working test, built into the app as a second interface for wide screens, one section at a time, with a switch in Display | About four months | Eight, every two weeks from January 1, 2027 | 1.58.0 released first | `app/static/next/`, `app/static/css/next-*.css`, the plant fields, `docs/OVERHAUL.md` |
 
 About six to eight weeks of Claude's time if done one after another, delivered as six or seven releases over two or three months. Steps 1 to 7 were done by November 9, 2026. Steps 8, 9 and 10 were agreed on November 10 and go out in that order, one a month from December 1; 8, 9 and 10 were all built on November 10 and, at Ethan's request (to plan bringing the plants in), released together that day as 1.56.0 rather than one a month; the monthly rhythm carries on from December 1 with whatever is next.
 
@@ -296,3 +297,14 @@ Today, the sitter sheet (and its link) and notifications use the right words ("T
 - **Where the numbers come from**: "doubtful" is a field on the light (batch C6 sets it for the gooseneck and the 30 W bulb), shown with its reason. Whether a timer keeps its setting after a power cut (`timer_keeps`) is set only where a listing says.
 - **Try it in a spot** works for any light, not only candidates, with as many of it as the spot has of its own light, and says when the spot's distance or brightness is outside what the light offers. A candidate's mount is not asked for, so its fit says "Not checked" with a note.
 - No prices yet: Ethan has not said what he paid, and prices go in with the date they were seen.
+
+## Step 11 (asked for and agreed December 11, 2026): the interface overhaul
+Ethan reviewed a redesign of every page as a working test, outside the app, from November 17 to December 6, 2026, and asked on December 11 for it to be built in. The plan, his four decisions, the stages and the rules of the new interface are in **`docs/OVERHAUL.md`**. The reference is in `dev/redesign/working-test/`.
+
+In short:
+- Wide screens get the new interface. Phones and tablets keep today's until their own versions are designed and approved.
+- It arrives one section at a time in the two-week releases. A switch in Display chooses the new or the current interface.
+- Where a plant's details are stored differently, his plants' converted values reach him as a plant update file to accept.
+- 1.58.0 is released first.
+
+While step 11 runs, a new feature or prototype for a page is built for the current interface only if it is a fix. Anything else waits for that page's stage, or is built into the new interface.
