@@ -39,6 +39,7 @@ This is Ethan's plant database: a Flask + SQLite web app ("Plant record") that r
 - **Requests to Ethan:** keep reminding him of what Claude is waiting on at the end of replies, until he provides it. Open requests in the app and the "Still to photograph" list are not in these reminders: he handles those in the app himself (November 10, 2026).
 
 ## Rules for changes
+- **The interface overhaul (PLAN.md step 11, from December 11, 2026).** Read `docs/OVERHAUL.md` before you change any page. The app is gaining a second interface for wide screens, built from the working test in `dev/redesign/working-test/`, one section at a time. Phones and tablets keep the current interface. A page already built in the new interface is changed there, by the rules in OVERHAUL.md; the current interface gets fixes only.
 - **Never touch his data.** `data/` (database and photos) and `backups/` never go into git or a release. A new version must upgrade an existing database in place, safely and idempotently (`init_db()` adds columns and tables; see ARCHITECTURE).
 - **Changes to Ethan's own plants go in an update file (from 1.58.0), not in the code and never as hand edits to a database.** His plants' details stay out of the public repository.
   - Write `plant-updates-YYYYMMDD-HHMM.json` (UTC; a `.zip` holding `updates.json` and `photos/` when pictures come with it). The format is at the top of `app/plantdb/updates.py`: changes of kind `set`, `archive`, `ask`, `photos` (pictures for a page he already has) and `new`, each with a `why` in plain words.
