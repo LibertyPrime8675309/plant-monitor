@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.58.0 (coming December 1, 2026)
+## 1.58.0 (2026-12-11)
 - **More colours, colours for colour blindness, and easier reading.** In **Display**:
   - **Colours** has two more themes: **Cream paper** (a warm, softer light page) and **Soft dark** (grey with off-white letters, gentler than Dark). **Contrast** starts on **Match my device**, which turns high contrast on when your phone or computer asks for more contrast.
   - **Colour vision**: **Red-green** or **Blue-yellow colour blindness** changes good, fair and poor, so they stay apart. For red-green they become blue, amber and raspberry. Chart lines and calendar marks change too. Health tags now carry a symbol in every setting: ✓ Good, ~ Fair, ! Poor, !! Critical.
