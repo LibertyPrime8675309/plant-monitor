@@ -168,8 +168,9 @@ with sync_playwright() as p:
     check(pg.locator('.fit-card img.fit-card-photo').count() == 1, 'with the side table\'s main photo')
     shot(pg, '5-card', full_page=True)
     pg.click('.fit-card [data-act=spotcheck]'); pg.fill('dialog form [name=note]', 'Base fits behind the pots'); pg.click('dialog form button[value=ok]')
-    pg.wait_for_selector('.fit-card .fit-checked:has-text("Set up and checked")', timeout=10000); pg.wait_for_timeout(300)
-    check('Base fits behind the pots' in pg.inner_text('.fit-card'), 'Set up and checked from the card, with what was found')
+    # (The words "Set up and checked" are on the card before the save too: on the button, and in "Not set up and checked yet". Waiting
+    # for them waited for nothing, and the 0.3 s after it was too short once on GitHub, December 12. The note is only there afterwards.)
+    check(until(pg, lambda: 'Base fits behind the pots' in pg.inner_text('.fit-card .fit-checked')), 'Set up and checked from the card, with what was found')
     pg.goto(BASE + f'/#/lightcard/{s_t5tall}'); pg.wait_for_selector('.fit-card', timeout=10000)
     # Today
     pg.goto(BASE + '/#/'); pg.wait_for_selector('#fit-unchecked', timeout=20000)
