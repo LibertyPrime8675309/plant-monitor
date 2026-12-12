@@ -8,7 +8,7 @@ and before server.py was split into the plantdb package):
     git archive fca4db6 app | tar -x -C /tmp/v175        then  .../make_upgrade_fixture.py /tmp/v175/app  .../plants-1.7.5.sql.gz
     git archive c67c60b app | tar -x -C /tmp/v1280       then  .../make_upgrade_fixture.py /tmp/v1280/app .../plants-1.28.0.sql.gz
 
-    git archive 3e32e65 app | tar -x -C /tmp/v1580       then  .../make_upgrade_fixture.py /tmp/v1580/app .../plants-1.58.0.sql.gz
+    git archive 4686b9a app | tar -x -C /tmp/v1581       then  .../make_upgrade_fixture.py /tmp/v1581/app .../plants-1.58.1.sql.gz
 
 **After each release, make the fixture of that release and take the last release's away** (three are kept: the first version, the
 last before rooms and spots, and the version on Ethan's PC now, which is the upgrade his own record makes next).
