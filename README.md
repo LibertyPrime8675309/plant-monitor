@@ -102,7 +102,7 @@ Save any photo packs in `versions_plant-database` too (or in the Plants folder; 
 
 If a release needs a pack that is not in the folder, the updater lists it and stops before changing anything. If photos arrive after you have updated (because you used `-Force`), run the updater again. It adds them even though the version is already up to date. You can delete a pack once it has been added.
 
-Everything it does is written to `update-log.txt` in the Plants folder. Each new release carries the newest updater in `plant-database\tools`, and the updater copies it into the Plants folder, so it keeps itself current.
+Everything it does is written to `update-log.txt` in the Plants folder. 1.58.0 and before could stop with "Cannot bind argument to parameter 'Path'". If that happens, name the folder: add `-ZipFolder "C:\Users\Ethan\Documents\Claude\Plants"` to the `powershell` line below. Each new release carries the newest updater in `plant-database\tools`, and the updater copies it into the Plants folder, so it keeps itself current.
 
 To run it from a terminal in the Plants folder instead:
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.58.1 (2026-12-12)
+- **The updater starts again.** On December 11 **Update Plant Database.cmd** stopped at once with "Cannot bind argument to parameter 'Path' because it is an empty string". It did that double-clicked and typed alike, and changed nothing.
+  - The updater could not tell which folder it was in. It asked PowerShell one way only, and that came back empty.
+  - Now it asks three ways, and **Update Plant Database.cmd** moves to its own folder first.
+  - Started in a folder with no `plant-database` beside it, it says so and stops. It makes no folder and no log there.
+- **To install this version**, the updater on your PC is still the old one. Start it this once with the folder named:
+  - Windows (cmd.exe) and Windows (PowerShell): `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Ethan\Documents\Claude\Plants\update-plant-database.ps1" -ZipFolder "C:\Users\Ethan\Documents\Claude\Plants"`
+  - macOS / Linux (bash), in the Plants folder: `pwsh -File ./update-plant-database.ps1 -ZipFolder "$PWD"`
+  - After that, double-clicking works again.
+- Nothing else in the app changed.
+
 ## 1.58.0 (2026-12-11)
 - **More colours, colours for colour blindness, and easier reading.** In **Display**:
   - **Colours** has two more themes: **Cream paper** (a warm, softer light page) and **Soft dark** (grey with off-white letters, gentler than Dark). **Contrast** starts on **Match my device**, which turns high contrast on when your phone or computer asks for more contrast.

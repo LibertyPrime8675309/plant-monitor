@@ -16,6 +16,15 @@ jobs:
       - run: pip install -r requirements.txt pytest numpy pyflakes   # numpy: the picture checker unit tests (vision/service.py); pyflakes: test_lint.py
       - run: python -m pytest dev/test/unit -q
       - run: for f in app/static/js/*.js app/static/prefs.js app/static/sw.js; do node --check "$f" || exit 1; done   # 1.32.0 split app.js into app/static/js/*.js
+  # 1.58.1: the real "Update Plant Database.cmd" and updater script, started the ways a person starts them, under the PowerShell
+  # that Windows comes with. About a minute. (The rest of the updater is tested by dev/test/updater_check.sh, by hand.)
+  updater:
+    name: updater (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - shell: powershell
+        run: .\dev\test\updater_start_check.ps1
   browser:
     runs-on: ubuntu-latest
     needs: unit
