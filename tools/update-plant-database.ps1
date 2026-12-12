@@ -45,7 +45,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$ZipFolder = $PSScriptRoot,
+    [string]$ZipFolder = '',
     [string]$AppFolder = '',
     [string]$Url = 'http://localhost:8080',
     [string]$Password = '',
@@ -60,8 +60,22 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# 1.58.1: the folder this script is in. It used to be the parameter's own default ($PSScriptRoot), which came out empty on
+# December 11, 2026 when the .cmd started the script (double-clicked or typed), so the updater stopped on its first line with
+# "Cannot bind argument to parameter 'Path' because it is an empty string". Now every way of asking is tried in turn, and last
+# the folder the terminal is in (the .cmd moves there first).
+if (-not $ZipFolder) { $ZipFolder = $PSScriptRoot }
+if (-not $ZipFolder -and $PSCommandPath) { $ZipFolder = Split-Path -Parent $PSCommandPath }
+if (-not $ZipFolder -and $MyInvocation.MyCommand.Path) { $ZipFolder = Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (-not $ZipFolder) { $ZipFolder = (Get-Location).Path }
 if (-not $AppFolder) { $AppFolder = Join-Path $ZipFolder 'plant-database' }
 if (-not $VersionsFolder) { $VersionsFolder = Join-Path $ZipFolder 'versions_plant-database' }   # 1.12.2: release zips and photo packs
+if (-not (Test-Path (Join-Path $AppFolder 'docker-compose.yml'))) {
+    # said before any folder or log is made, so a start from the wrong place leaves nothing behind
+    Write-Host ("STOPPED: The app folder was not found: " + $AppFolder) -ForegroundColor Red
+    Write-Host 'Start the updater from the folder that holds plant-database, or name that folder with -ZipFolder.' -ForegroundColor Yellow
+    exit 1
+}
 $LogFile = Join-Path $ZipFolder 'update-log.txt'
 # 1.12.1: settings kept in plant-database\.env (PLANTDB_PORT, PLANTDB_BIND and others), one NAME=value per line
 $EnvFile = Join-Path $AppFolder '.env'
